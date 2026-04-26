@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swayambhu – AI Video Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#E31B23;--red-light:#FF3B44;--dark:#141414;--white:#FFFFFF;
+  --off-white:#F7F5F2;--cream:#FFF8F0;--grey-light:#F0EEE9;
+  --grey-mid:#C8C4BE;--text-muted:#6B6560;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--off-white);color:var(--dark);overflow-x:hidden;-webkit-user-select:none;user-select:none;}
+
+/* HERO */
+.hero{background:var(--dark);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 110%,rgba(227,27,35,.2) 0%,transparent 70%),radial-gradient(ellipse 40% 40% at 80% 20%,rgba(227,27,35,.08) 0%,transparent 60%);}
+.hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:120px;background:linear-gradient(to bottom,transparent,var(--off-white));pointer-events:none;}
+.hero-inner{position:relative;z-index:2;text-align:center;padding:60px 40px 100px;max-width:900px;}
+.logo-wrap{margin-bottom:40px;}
+.logo-wrap img{height:80px;width:auto;}
+.hero-tag{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:4px;color:var(--red);text-transform:uppercase;margin-bottom:20px;opacity:0;animation:fadeUp .8s .3s forwards;}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(42px,7vw,88px);font-weight:900;color:var(--white);line-height:1.05;margin-bottom:24px;opacity:0;animation:fadeUp .9s .5s forwards;}
+.hero-title em{font-style:italic;color:var(--red);}
+.hero-sub{font-size:17px;color:var(--grey-mid);line-height:1.7;max-width:560px;margin:0 auto 40px;font-weight:300;opacity:0;animation:fadeUp .9s .7s forwards;}
+.hero-badges{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;opacity:0;animation:fadeUp .9s .9s forwards;}
+.badge{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:var(--grey-mid);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;padding:8px 18px;border-radius:100px;font-family:'Space Mono',monospace;}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:100;background:rgba(247,245,242,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(0,0,0,.08);padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:64px;}
+.nav-logo{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--dark);letter-spacing:1px;}
+.nav-logo span{color:var(--red);}
+.nav-links{display:flex;gap:32px;list-style:none;}
+.nav-links a{font-size:13px;font-weight:500;color:var(--text-muted);text-decoration:none;letter-spacing:.5px;transition:color .2s;}
+.nav-links a:hover{color:var(--red);}
+
+/* STATS */
+.stats-strip{background:var(--dark);padding:60px 40px;display:flex;justify-content:center;}
+.stats-inner{max-width:1280px;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:40px;}
+.stat{text-align:center;border-right:1px solid rgba(255,255,255,.1);padding:0 20px;}
+.stat:last-child{border-right:none;}
+.stat-num{font-family:'Playfair Display',serif;font-size:48px;font-weight:900;color:var(--red);line-height:1;margin-bottom:8px;}
+.stat-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--grey-mid);font-family:'Space Mono',monospace;}
+
+/* SECTION */
+.section{padding:90px 40px;max-width:1280px;margin:0 auto;}
+.section-label{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:4px;color:var(--red);text-transform:uppercase;margin-bottom:12px;}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(30px,4vw,50px);font-weight:700;color:var(--dark);line-height:1.15;margin-bottom:16px;}
+.section-desc{font-size:15px;color:var(--text-muted);max-width:520px;line-height:1.75;margin-bottom:50px;}
+
+/* FILTER */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:44px;}
+.filter-btn{padding:10px 22px;border-radius:100px;border:2px solid var(--grey-light);background:transparent;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--text-muted);cursor:pointer;transition:all .2s;letter-spacing:.3px;}
+.filter-btn:hover,.filter-btn.active{background:var(--red);border-color:var(--red);color:var(--white);}
+
+/* GRID */
+.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:28px;}
+.video-card{background:var(--white);border-radius:20px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.07);transition:transform .3s cubic-bezier(.25,.8,.25,1),box-shadow .3s;cursor:pointer;position:relative;}
+.video-card:hover{transform:translateY(-6px);box-shadow:0 16px 48px rgba(0,0,0,.14);}
+.video-card.featured{grid-column:span 2;}
+@media(max-width:800px){.video-card.featured{grid-column:span 1;}}
+
+/* THUMBNAIL */
+.video-thumb{position:relative;padding-top:56.25%;overflow:hidden;}
+.thumb-bg-kd{background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);}
+.thumb-bg-lava{background:linear-gradient(135deg,#0f0c29,#302b63,#1a1a2e);}
+.thumb-bg-med{background:linear-gradient(135deg,#003d2e,#006655,#003d2e);}
+.thumb-bg-png{background:linear-gradient(135deg,#3d1a00,#7b3600,#3d1a00);}
+.thumb-bg-pooja{background:linear-gradient(135deg,#1a0533,#6f0000,#1a0533);}
+.thumb-bg-ppop{background:linear-gradient(135deg,#00112e,#003580,#00112e);}
+.thumb-bg-suhana{background:linear-gradient(135deg,#3d2800,#7a5000,#3d2800);}
+.thumb-bg-folder{background:linear-gradient(135deg,#1c1c2e,#2d2d44,#1c1c2e);}
+
+.thumb-label{position:absolute;top:16px;left:16px;background:var(--red);color:white;font-size:10px;font-family:'Space Mono',monospace;letter-spacing:1.5px;text-transform:uppercase;padding:5px 12px;border-radius:100px;z-index:3;}
+.play-overlay{position:absolute;inset:0;background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;transition:background .3s;z-index:2;}
+.video-card:hover .play-overlay{background:rgba(0,0,0,.12);}
+.play-btn{width:60px;height:60px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform .3s;box-shadow:0 8px 30px rgba(227,27,35,.4);}
+.video-card:hover .play-btn{transform:scale(1.12);}
+.play-btn svg{width:22px;height:22px;fill:white;margin-left:3px;}
+.folder-icon{width:64px;height:64px;background:rgba(255,255,255,.1);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;}
+.thumb-overlay-text{position:absolute;bottom:0;left:0;right:0;padding:50px 20px 20px;background:linear-gradient(to top,rgba(0,0,0,.85),transparent);z-index:2;}
+.thumb-main-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:white;line-height:1.25;}
+.featured .thumb-main-title{font-size:26px;}
+.thumb-sub{font-size:12px;color:rgba(255,255,255,.55);margin-top:4px;}
+.no-dl{position:absolute;inset:0;z-index:5;cursor:pointer;}
+
+/* CARD BODY */
+.video-info{padding:20px 22px 22px;}
+.video-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--dark);margin-bottom:7px;line-height:1.3;}
+.video-meta{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--text-muted);margin-bottom:8px;flex-wrap:wrap;}
+.dot{width:3px;height:3px;background:var(--grey-mid);border-radius:50%;flex-shrink:0;}
+.video-desc{font-size:13px;color:var(--text-muted);line-height:1.65;}
+.folder-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:13px;font-weight:600;color:var(--red);text-decoration:none;}
+.folder-link svg{width:14px;height:14px;stroke:var(--red);fill:none;stroke-width:2;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--dark);border-radius:20px;overflow:hidden;width:100%;max-width:960px;position:relative;box-shadow:0 40px 100px rgba(0,0,0,.7);animation:mIn .3s cubic-bezier(.34,1.56,.64,1);}
+@keyframes mIn{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-head{padding:20px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.08);}
+.modal-title{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;color:var(--white);}
+.modal-close{background:rgba(255,255,255,.1);border:none;color:white;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:background .2s;}
+.modal-close:hover{background:var(--red);}
+.modal-player{position:relative;padding-top:56.25%;background:#000;}
+.modal-player iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:none;}
+.modal-foot{padding:14px 24px;font-size:11px;color:rgba(255,255,255,.3);font-family:'Space Mono',monospace;text-align:center;letter-spacing:1px;}
+
+/* ABOUT */
+.about-strip{background:var(--cream);border-top:1px solid rgba(0,0,0,.06);border-bottom:1px solid rgba(0,0,0,.06);}
+.about-inner{max-width:1280px;margin:0 auto;padding:80px 40px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+@media(max-width:768px){.about-inner{grid-template-columns:1fr;gap:40px;}}
+.about-text h2{font-family:'Playfair Display',serif;font-size:36px;font-weight:700;line-height:1.2;margin-bottom:20px;}
+.about-text p{font-size:15px;color:var(--text-muted);line-height:1.8;margin-bottom:14px;}
+.about-btn{display:inline-block;margin-top:12px;background:var(--red);color:white;text-decoration:none;padding:14px 32px;border-radius:100px;font-weight:600;font-size:14px;letter-spacing:.5px;transition:background .2s,transform .2s;}
+.about-btn:hover{background:var(--red-light);transform:translateY(-1px);}
+.services-list{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.service-item{background:var(--white);border-radius:16px;padding:22px;box-shadow:0 2px 12px rgba(0,0,0,.05);}
+.service-icon{width:38px;height:38px;background:rgba(227,27,35,.08);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-size:18px;}
+.service-item h4{font-size:13px;font-weight:600;color:var(--dark);margin-bottom:3px;}
+.service-item p{font-size:12px;color:var(--text-muted);line-height:1.5;}
+
+/* FOOTER */
+footer{background:var(--dark);padding:60px 40px;}
+.footer-inner{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:60px;}
+@media(max-width:768px){.footer-inner{grid-template-columns:1fr;gap:36px;}.nav-links{display:none;}}
+.footer-brand img{height:48px;margin-bottom:18px;}
+.footer-brand p{font-size:13px;color:rgba(255,255,255,.4);line-height:1.7;max-width:280px;}
+.footer-col h5{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--red);margin-bottom:18px;}
+.footer-col ul{list-style:none;}
+.footer-col ul li{margin-bottom:10px;font-size:13px;color:rgba(255,255,255,.5);line-height:1.5;}
+.footer-col ul li a{color:rgba(255,255,255,.5);text-decoration:none;transition:color .2s;}
+.footer-col ul li a:hover{color:var(--red);}
+.footer-bottom{max-width:1280px;margin:36px auto 0;padding-top:22px;border-top:1px solid rgba(255,255,255,.07);display:flex;justify-content:space-between;align-items:center;font-size:11px;color:rgba(255,255,255,.22);font-family:'Space Mono',monospace;letter-spacing:.5px;}
+
+/* ANIM */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.ani{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease;}
+.ani.v{opacity:1;transform:none;}
+
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--off-white);}
+::-webkit-scrollbar-thumb{background:var(--grey-mid);border-radius:3px;}
+::-webkit-scrollbar-thumb:hover{background:var(--red);}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-inner">
+    <div class="logo-wrap">
+      <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCALQBQADASIAAhEBAxEB/8QAHAABAQEBAQEBAQEAAAAAAAAAAAIBAwQFBgcI/8QAPRABAAIBAgMECAQDBwUBAQAAAAECEQMhBBIxBUFRcQYTIjJhgZGxUqHB8EJy0QcUIzM0YuEVJJKy8VNj/8QAGwEBAAIDAQEAAAAAAAAAAAAAAAEDAgQFBgf/xAAwEQEAAgIBAgQDBwQDAAAAAAAAAQIDEQQFIRIxQXFRYYEGEyIyQpHBBxQjUpKx8P/aAAwDAQACEQMRAD8A/wAZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADpXStMRacViekyakacRimZnxkHMAAAAAAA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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//2Q==" alt="Swayambhu Brand Communications"/>
+    </div>
+    <p class="hero-tag">AI Video Portfolio · 2024–25</p>
+    <h1 class="hero-title">Where <em>Story</em><br>Meets the Machine</h1>
+    <p class="hero-sub">Cinematic AI productions by Swayambhu Brand Communications — smartphones, FMCG, sports, heritage, and India's first full AI feature film. Pune · Dubai.</p>
+    <div class="hero-badges">
+      <span class="badge">AI Video Production</span>
+      <span class="badge">Brand Films</span>
+      <span class="badge">3D AI Modelling</span>
+      <span class="badge">Heritage Stories</span>
+      <span class="badge">Feature Films</span>
+    </div>
+  </div>
+</section>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo">SWAY<span>AMBHU</span></div>
+  <ul class="nav-links">
+    <li><a href="#portfolio">Portfolio</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="http://www.swayambhustrategy.com" target="_blank">Website ↗</a></li>
+  </ul>
+</nav>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stats-inner">
+    <div class="stat"><div class="stat-num">18+</div><div class="stat-label">AI Videos Produced</div></div>
+    <div class="stat"><div class="stat-num">1</div><div class="stat-label">Full AI Feature Film</div></div>
+    <div class="stat"><div class="stat-num">360°</div><div class="stat-label">Marketing Solutions</div></div>
+    <div class="stat"><div class="stat-num">4+</div><div class="stat-label">Years in AI Video</div></div>
+    <div class="stat"><div class="stat-num">2</div><div class="stat-label">Global Offices</div></div>
+  </div>
+</div>
+
+<!-- PORTFOLIO -->
+<section id="portfolio">
+<div class="section">
+  <p class="section-label ani">Our Work</p>
+  <h2 class="section-title ani">AI Video Productions</h2>
+  <p class="section-desc ani">Every frame a deliberate creative choice. From historic battle epics to product launch films — watch our real AI productions below.</p>
+
+  <div class="filters ani">
+    <button class="filter-btn active" onclick="filter('all',this)">All Work</button>
+    <button class="filter-btn" onclick="filter('smartphone',this)">Smartphones</button>
+    <button class="filter-btn" onclick="filter('fmcg',this)">FMCG</button>
+    <button class="filter-btn" onclick="filter('sports',this)">Sports</button>
+    <button class="filter-btn" onclick="filter('heritage',this)">Heritage</button>
+    <button class="filter-btn" onclick="filter('health',this)">Health</button>
+    <button class="filter-btn" onclick="filter('folder',this)">Series / Collections</button>
+  </div>
+
+  <div class="video-grid" id="videoGrid">
+
+    <!-- ─ KD Sports ─ -->
+    <div class="video-card featured ani" data-cat="sports" onclick="play('1YOmdyPIq8K6cwUsOM1rPWezLFAe38z4O','KD Sports &amp; Fitness — 3-in-1 Multi Game Table')">
+      <div class="video-thumb thumb-bg-kd">
+        <span class="thumb-label">⭐ Featured · Sports</span>
+        <div class="play-overlay"><div class="play-btn"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+        <div class="thumb-overlay-text">
+          <div class="thumb-main-title">KD Sports 3-in-1 Multi Game Table</div>
+          <div class="thumb-sub">Teen Khelein, Ek Table · AI TVC</div>
+        </div>
+        <div class="no-dl"></div>
+      </div>
+      <div class="video-info">
+        <div class="video-title">KD Sports &amp; Fitness — Multi Game Table TVC</div>
+        <div class="video-meta"><span>Sports TVC</span><span class="dot"></span><span>KD Sports &amp; Fitness</span><span class="dot"></span><span>kdsports.in</span></div>
+        <p class="video-desc">Full AI-produced television commercial for the KD Sports 3-in-1 Multi Game Table. Dynamic product rotation sequences, action-packed gameplay shots, and high-energy brand storytelling — all generated with AI.</p>
+      </div>
+    </div>
+
+    <!-- ─ Lava Bold N1 5G (skate) ─ -->
+    <div class="video-card ani" data-cat="smartphone" onclick="play('1xHWq_DwGxit8mK2DOROPPaWlMxpZEdhN','Lava Bold N1 5G — Skate Edition')">
+      <div class="video-thumb thumb-bg-lava">
+        <span class="thumb-label">Smartphone · 3D AI</span>
+        <div class="play-overlay"><div class="play-btn"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+        <div class="thumb-overlay-text"><div class="thumb-main-title">Lava Bold N1 5G — Skate</div></div>
+        <div class="no-dl"></div>
+      </div>
+      <div class="video-info">
+        <div class="video-title">Lava Bold N1 5G — Skate Edition</div>
+        <div class="video-meta"><span>AI 3D Product Film</span><span class="dot"></span><span>Lava Mobiles</span></div>
+        <p class="video-desc">AI-generated 3D product film for the Lava Bold N1 5G — street skating aesthetic meets sleek smartphone showcase.</p>
+      </div>
+    </div>
+
+    <!-- ─ Lava Bold N1 5G ─ -->
+    <div class="video-card ani" data-cat="smartphone" onclick="play('1VS86bsNtm_4gDED6iXxe2N0e1smYpnm3','Lava Bold N1 5G — Main Film')">
+      <div class="video-thumb thumb-bg-lava">
+        <span class="thumb-label">Smartphone · 3D AI</span>
+        <div class="play-overlay"><div class="play-btn"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+        <div class="thumb-overlay-text"><div class="thumb-main-title">Lava Bold N1 5G</div></div>
+        <div class="no-dl"></div>
+      </div>
+      <div class="video-info">
+        <div class="video-title">Lava Bold N1 5G — Main Film</div>
+        <div class="video-meta"><span>AI 3D Product Film</span><span class="dot"></span><span>Lava Mobiles</span></div>
+        <p class="video-desc">Hero product film for the Lava Bold N1 5G — photorealistic 3D modelling, cinematic lighting, and brand-forward storytelling, all AI-generated.</p>
+      </div>
+    </div>
+
+    <!-- ─ Lava Lavaman ─ -->
+    <div class="video-card ani" data-cat="smartphone" onclick="play('1T_LAcfftA4amGorCvVkvXB2zR2n_LRXN','Lava Lavaman — with CTA (Amazon)')">
+      <div class="video-thumb thumb-bg-lava">
+        <span class="thumb-label">Smartphone · AI Character</span>
+        <div class="play-overlay"><div class="play-btn"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+        <div class="thumb-overlay-text"><div class="thumb-main-title">Lava Lavaman — CTA Amazon</div></div>
+        <div class="no-dl"></div>
+      </div>
+      <div class="video-info">
+        <div class="video-title">Lava Lavaman — Amazon CTA Edition</div>
+        <div class="video-meta"><span>AI Character Film</span><span class="dot"></span><span>Lava Mobiles</span></div>
+        <p class="video-desc">AI-generated character film featuring "Lavaman" — a brand mascot for Lava Mobiles with an Amazon purchase call-to-action integrated into the narrative.</p>
+      </div>
+    </div>
+
+    <!-- ─ Lava N1 5G without VO ─ -->
+    <div class="video-card ani" data-cat="smartphone" onclick="play('1E3OiCRIfxnopEMnD7aTyPwAFoNgTwXjU','Lava N1 5G — Clean Version (No VO)')">
+      <div class="video-thumb thumb-bg-lava">
+        <span class="thumb-label">Smartphone · 3D AI</span>
+        <div class="play-overlay"><div class="play-btn"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+        <div class="thumb-overlay-text"><div class="thumb-main-title">Lava N1 5G — No VO</div></div>
+        <div class="no-dl"></div>
+      </div>
+      <div class="video-info">
+        <div class="video-title">Lava N1 5G — Clean Cut (No Voiceover)</div>
+        <div class="video-meta"><span>AI 3D Product Film</span><span class="dot"></span><span>Lava Mobiles</span></div>
+        <p class="video-desc">Clean version of the Lava N1 5G product film — no voiceover, letting the visuals and AI-generated 3D product imagery speak entirely for themselves.</p>
+      </div>
+    </div>
+
+    <!-- ─ Lava Skategirl ─ -->
+    <div class="video-card ani" data-cat="smartphone" onclick="play('188L9_hHarPfOXNFDbG_VdEePAi5IrjVw','Lava — Skate Girl (Amazon CTA)')">
+      <div class="video-thumb thumb-bg-lava">
+        <span class="thumb-label">Smartphone · AI Character</span>
+        <div class="play-overlay"><div class="play-btn"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+        <div class="thumb-overlay-text"><div class="thumb-main-title">Lava Skate Girl — Amazon CTA</div></div>
+        <div class="no-dl"></div>
+      </div>
+      <div class="video-info">
+        <div class="video-title">Lava — Skate Girl (Amazon CTA)</div>
+        <div class="video-meta"><span>AI Character Film</span><span class="dot"></span><span>Lava Mobiles</span></div>
+        <p class="video-desc">Dynamic AI character film featuring a skate girl as brand protagonist for Lava — youth-centric storytelling with Amazon shopping CTA woven in seamlessly.</p>
+      </div>
+    </div>
+
+    <!-- ─ Lava Smartphone ─ -->
+    <div class="video-card ani" data-cat="smartphone" onclick="play('1-huYnFfwi1u7hjA55yyvomSnG1HgutMo','Lava Smartphone — Brand Film')">
+      <div class="video-thumb thumb-bg-lava">
+        <span class="thumb-label">Smartphone · 3D AI</span>
+        <div class="play-overlay"><div class="play-btn"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+        <div class="thumb-overlay-text"><div class="thumb-main-title">Lava Smartphone</div></div>
+        <div class="no-dl"></div>
+      </div>
+      <div class="video-info">
+        <div class="video-title">Lava Smartphone — Brand Film</div>
+        <div class="video-meta"><span>AI 3D Product Film</span><span class="dot"></span><span>Lava Mobiles</span></div>
+        <p class="video-desc">Flagship AI brand film for Lava Smartphones — showcasing premium product design through photorealistic 3D AI modelling and cinematic visual language.</p>
+      </div>
+    </div>
+
+    <!-- ─ Suhana Masale ─ -->
+    <div class="video-card ani" data-cat="fmcg" onclick="play('1djjkUuOAmaGQx29dzUyjlvow91DFWc_A','Suhana Masale — AI Brand Film')">
+      <div class="video-thumb thumb-bg-suhana">
+        <span class="thumb-label">FMCG · Masale</span>
+        <div class="play-overlay"><div class="play-btn"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+        <div class="thumb-overlay-text"><div class="thumb-main-title">Suhana Masale</div></div>
+        <div class="no-dl"></div>
+      </div>
+      <div class="video-info">
+        <div class="video-title">Suhana Masale — AI Brand Film</div>
+        <div class="video-meta"><span>FMCG Brand Film</span><span class="dot"></span><span>Suhana Foods</span></div>
+        <p class="video-desc">AI-produced brand film for Suhana Masale — culturally rooted visuals celebrating the richness of Indian spices and the warmth of home cooking.</p>
+      </div>
+    </div>
+
+    <!-- ─ PNG Vat Savitri ─ -->
+    <div class="video-card ani" data-cat="heritage" onclick="play('12oGVqZ9XJd0Ak-DNzLZqjFgfErPDiyoh','PNG — Vat Savitri Pournima')">
+      <div class="video-thumb thumb-bg-png">
+        <span class="thumb-label">Heritage · Festival</span>
+        <div class="play-overlay"><div class="play-btn"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+        <div class="thumb-overlay-text"><div class="thumb-main-title">PNG — Vat Savitri Pournima</div></div>
+        <div class="no-dl"></div>
+      </div>
+      <div class="video-info">
+        <div class="video-title">PNG — Vat Savitri Pournima</div>
+        <div class="video-meta"><span>Festival Brand Film</span><span class="dot"></span><span>P.N. Gadgil &amp; Sons</span></div>
+        <p class="video-desc">A visually evocative AI film for PNG Jewellers celebrating Vat Savitri Pournima — tradition, devotion, and jewellery woven into one cinematic moment.</p>
+      </div>
+    </div>
+
+    <!-- ─ Pooja Communications ─ -->
+    <div class="video-card ani" data-cat="fmcg" onclick="play('1Mztt4KlThEF2yEq58R_by0BMTU0TL39g','Pooja Communications — Short Film')">
+      <div class="video-thumb thumb-bg-pooja">
+        <span class="thumb-label">Agency · Short Film</span>
+        <div class="play-overlay"><div class="play-btn"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+        <div class="thumb-overlay-text"><div class="thumb-main-title">Pooja Communications</div></div>
+        <div class="no-dl"></div>
+      </div>
+      <div class="video-info">
+        <div class="video-title">Pooja Communications — Short Film</div>
+        <div class="video-meta"><span>Agency Short Film</span><span class="dot"></span><span>Pooja Communications, Pune</span></div>
+        <p class="video-desc">A creative AI short film for Pooja Communications, Pune — demonstrating Swayambhu's ability to produce compelling agency-facing narrative content with AI.</p>
+      </div>
+    </div>
+
+    <!-- ─ PPOP Condoms ─ -->
+    <div class="video-card ani" data-cat="fmcg" onclick="play('1i1oN8f-0SaX7gu2cJHzyYzL8-3rK592s','PPOP Condoms — Instagram Ad')">
+      <div class="video-thumb thumb-bg-ppop">
+        <span class="thumb-label">Consumer Brand · Insta</span>
+        <div class="play-overlay"><div class="play-btn"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+        <div class="thumb-overlay-text"><div class="thumb-main-title">PPOP Condoms — Insta Ad</div></div>
+        <div class="no-dl"></div>
+      </div>
+      <div class="video-info">
+        <div class="video-title">PPOP Condoms — Instagram Ad</div>
+        <div class="video-meta"><span>Social Media Ad</span><span class="dot"></span><span>PPOP Brand</span></div>
+        <p class="video-desc">Bold and contemporary AI-produced Instagram ad for PPOP Condoms — genre-defying creative that pushes category norms with confident visual language.</p>
+      </div>
+    </div>
+
+    <!-- ─ MedMart ─ -->
+    <div class="video-card ani" data-cat="health" onclick="play('10iPZNhc9XUrDKJaVxRki6ZAirSEZtUi7','MedMart — Healthcare AI Film')">
+      <div class="video-thumb thumb-bg-med">
+        <span class="thumb-label">Healthcare</span>
+        <div class="play-overlay"><div class="play-btn"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div></div>
+        <div class="thumb-overlay-text"><div class="thumb-main-title">MedMart</div></div>
+        <div class="no-dl"></div>
+      </div>
+      <div class="video-info">
+        <div class="video-title">MedMart — Healthcare AI Film</div>
+        <div class="video-meta"><span>Healthcare Brand Film</span><span class="dot"></span><span>MedMart</span></div>
+        <p class="video-desc">AI brand film for MedMart — trust-led storytelling for a healthcare brand, crafted to communicate reliability, care, and accessibility through visual AI production.</p>
+      </div>
+    </div>
+
+    <!-- ─ FOLDER 1 ─ -->
+    <div class="video-card ani" data-cat="folder" onclick="openFolder('https://drive.google.com/drive/folders/1_gH0idtFrgYU4OUUDWcSN_-fop0uCbf4')">
+      <div class="video-thumb thumb-bg-folder" style="padding-top:40%;">
+        <div class="play-overlay" style="align-items:center;justify-content:center;">
+          <div class="folder-icon">📁</div>
+        </div>
+        <div class="thumb-overlay-text"><div class="thumb-main-title">Video Collection — Series 1</div></div>
+      </div>
+      <div class="video-info">
+        <div class="video-title">Video Collection — Series 1</div>
+        <div class="video-meta"><span>Multiple Videos</span><span class="dot"></span><span>Google Drive Folder</span></div>
+        <p class="video-desc">A curated collection of AI video productions. Click to browse all videos in this series on Google Drive.</p>
+        <a class="folder-link" href="https://drive.google.com/drive/folders/1_gH0idtFrgYU4OUUDWcSN_-fop0uCbf4" target="_blank">Browse Collection <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15,3 21,3 21,9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+      </div>
+    </div>
+
+    <!-- ─ FOLDER 2 ─ -->
+    <div class="video-card ani" data-cat="folder" onclick="openFolder('https://drive.google.com/drive/folders/1pVmj56qOFuSdxO_XEsgYk2EsqboaO2c-')">
+      <div class="video-thumb thumb-bg-folder" style="padding-top:40%;">
+        <div class="play-overlay" style="align-items:center;justify-content:center;"><div class="folder-icon">📁</div></div>
+        <div class="thumb-overlay-text"><div class="thumb-main-title">Video Collection — Series 2</div></div>
+      </div>
+      <div class="video-info">
+        <div class="video-title">Video Collection — Series 2</div>
+        <div class="video-meta"><span>Multiple Videos</span><span class="dot"></span><span>Google Drive Folder</span></div>
+        <p class="video-desc">Another collection of Swayambhu AI video productions. Click to browse the full series on Google Drive.</p>
+        <a class="folder-link" href="https://drive.google.com/drive/folders/1pVmj56qOFuSdxO_XEsgYk2EsqboaO2c-" target="_blank">Browse Collection <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15,3 21,3 21,9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+      </div>
+    </div>
+
+    <!-- ─ FOLDER 3 ─ -->
+    <div class="video-card ani" data-cat="folder" onclick="openFolder('https://drive.google.com/drive/folders/1BJY-lSzsUTagqwvfeT4w3h1G1c_uyD1T')">
+      <div class="video-thumb thumb-bg-folder" style="padding-top:40%;">
+        <div class="play-overlay" style="align-items:center;justify-content:center;"><div class="folder-icon">📁</div></div>
+        <div class="thumb-overlay-text"><div class="thumb-main-title">Video Collection — Series 3</div></div>
+      </div>
+      <div class="video-info">
+        <div class="video-title">Video Collection — Series 3</div>
+        <div class="video-meta"><span>Multiple Videos</span><span class="dot"></span><span>Google Drive Folder</span></div>
+        <p class="video-desc">Swayambhu AI production series 3 — browse the full collection of videos on Google Drive.</p>
+        <a class="folder-link" href="https://drive.google.com/drive/folders/1BJY-lSzsUTagqwvfeT4w3h1G1c_uyD1T" target="_blank">Browse Collection <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15,3 21,3 21,9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+      </div>
+    </div>
+
+    <!-- ─ FOLDER 4 ─ -->
+    <div class="video-card ani" data-cat="folder" onclick="openFolder('https://drive.google.com/drive/folders/1lSB3_OTJtGPiR46JoYurNRL0HRzdq28n')">
+      <div class="video-thumb thumb-bg-folder" style="padding-top:40%;">
+        <div class="play-overlay" style="align-items:center;justify-content:center;"><div class="folder-icon">📁</div></div>
+        <div class="thumb-overlay-text"><div class="thumb-main-title">Video Collection — Series 4</div></div>
+      </div>
+      <div class="video-info">
+        <div class="video-title">Video Collection — Series 4</div>
+        <div class="video-meta"><span>Multiple Videos</span><span class="dot"></span><span>Google Drive Folder</span></div>
+        <p class="video-desc">AI production series 4 — multiple video projects packaged in this Drive folder. Click to browse.</p>
+        <a class="folder-link" href="https://drive.google.com/drive/folders/1lSB3_OTJtGPiR46JoYurNRL0HRzdq28n" target="_blank">Browse Collection <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15,3 21,3 21,9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+      </div>
+    </div>
+
+    <!-- ─ FOLDER 5 ─ -->
+    <div class="video-card ani" data-cat="folder" onclick="openFolder('https://drive.google.com/drive/folders/1rcXATcNNfS_x_zLlSjHu4shHiBGbqwz3')">
+      <div class="video-thumb thumb-bg-folder" style="padding-top:40%;">
+        <div class="play-overlay" style="align-items:center;justify-content:center;"><div class="folder-icon">📁</div></div>
+        <div class="thumb-overlay-text"><div class="thumb-main-title">Video Collection — Series 5</div></div>
+      </div>
+      <div class="video-info">
+        <div class="video-title">Video Collection — Series 5</div>
+        <div class="video-meta"><span>Multiple Videos</span><span class="dot"></span><span>Google Drive Folder</span></div>
+        <p class="video-desc">Series 5 production folder. Browse all AI videos from this project collection on Google Drive.</p>
+        <a class="folder-link" href="https://drive.google.com/drive/folders/1rcXATcNNfS_x_zLlSjHu4shHiBGbqwz3" target="_blank">Browse Collection <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15,3 21,3 21,9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+      </div>
+    </div>
+
+    <!-- ─ FOLDER 6 ─ -->
+    <div class="video-card ani" data-cat="folder" onclick="openFolder('https://drive.google.com/drive/folders/1jF2N5k-1yLorKcpJW9HSbO3-2liDSXpy')">
+      <div class="video-thumb thumb-bg-folder" style="padding-top:40%;">
+        <div class="play-overlay" style="align-items:center;justify-content:center;"><div class="folder-icon">📁</div></div>
+        <div class="thumb-overlay-text"><div class="thumb-main-title">Video Collection — Series 6</div></div>
+      </div>
+      <div class="video-info">
+        <div class="video-title">Video Collection — Series 6</div>
+        <div class="video-meta"><span>Multiple Videos</span><span class="dot"></span><span>Google Drive Folder</span></div>
+        <p class="video-desc">Final series folder — a collection of Swayambhu AI productions ready to browse on Google Drive.</p>
+        <a class="folder-link" href="https://drive.google.com/drive/folders/1jF2N5k-1yLorKcpJW9HSbO3-2liDSXpy" target="_blank">Browse Collection <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15,3 21,3 21,9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+      </div>
+    </div>
+
+  </div><!-- /grid -->
+</div>
+</section>
+
+<!-- ABOUT -->
+<div class="about-strip" id="about">
+  <div class="about-inner">
+    <div class="about-text ani">
+      <p class="section-label">About Swayambhu</p>
+      <h2>A 360° Marketing Company <span style="color:var(--red)">Born Digital</span></h2>
+      <p>Swayambhu Brand Communications is a full-service marketing and AI content production agency headquartered in Pune with a presence in Dubai. We were among the earliest agencies in India to bet on AI video production — and we've released India's first 100% AI feature film.</p>
+      <p>Our clients span FMCG majors, smartphone brands, sports companies, jewellery houses, healthcare brands, and educational institutions across India and the Middle East.</p>
+      <a class="about-btn" href="http://www.swayambhustrategy.com" target="_blank">Visit Our Website →</a>
+    </div>
+    <div class="services-list ani">
+      <div class="service-item"><div class="service-icon">🎬</div><h4>AI Video Production</h4><p>TVCs, brand films, 3D product videos, story films — all AI-generated</p></div>
+      <div class="service-item"><div class="service-icon">📱</div><h4>Social Media</h4><p>End-to-end management for FMCG, sports &amp; education brands</p></div>
+      <div class="service-item"><div class="service-icon">🎯</div><h4>Brand Strategy</h4><p>360° brand identity, positioning &amp; campaign architecture</p></div>
+      <div class="service-item"><div class="service-icon">🏛️</div><h4>Heritage Content</h4><p>Culturally rooted storytelling in Marathi, Hindi &amp; Hinglish</p></div>
+      <div class="service-item"><div class="service-icon">🌐</div><h4>Digital Marketing</h4><p>Performance campaigns, SEO, growth for universities &amp; corporates</p></div>
+      <div class="service-item"><div class="service-icon">⚡</div><h4>Automation</h4><p>AI workflows, software solutions &amp; smart content systems</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCALQBQADASIAAhEBAxEB/8QAHAABAQEBAQEBAQEAAAAAAAAAAAIBAwQFBgcI/8QAPRABAAIBAgMECAQDBwUBAQAAAAECEQMhBBIxBUFRcQYTIjJhgZGxUqHB8EJy0QcUIzM0YuEVJJKy8VNj/8QAGwEBAAIDAQEAAAAAAAAAAAAAAAEDAgQFBgf/xAAwEQEAAgIBAgQDBwQDAAAAAAAAAQIDEQQFIRIxQXFRYYEGEyIyQpHBBxQjUpKx8P/aAAwDAQACEQMRAD8A/wAZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADpXStMRacViekyakacRimZnxkHMAAAAAAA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AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//2Q==" alt="Swayambhu"/>
+      <p>Award-winning AI video production and 360° marketing from the heart of Pune. Delivering campaigns that stand the test of time — and the feed.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Contact</h5>
+      <ul>
+        <li><strong style="color:rgba(255,255,255,.85)">Nilesh Kharabe</strong></li>
+        <li>Founder &amp; Director</li>
+        <li><a href="tel:9881498983">📞 +91 98814 98983</a></li>
+        <li><a href="mailto:nilesh@swayambhustrategy.com">✉️ nilesh@swayambhustrategy.com</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Our Offices</h5>
+      <ul>
+        <li>📍 Pune, Maharashtra — India HQ</li>
+        <li>📍 Dubai — UAE Office</li>
+        <li style="margin-top:14px;"><a href="http://www.swayambhustrategy.com" target="_blank">🌐 www.swayambhustrategy.com</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Swayambhu Brand Communications. All Rights Reserved.</span>
+    <span>PUNE · DUBAI</span>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeBg(event)">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="mTitle">Video</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-player">
+      <iframe id="mIframe" src="" allow="autoplay;encrypted-media" allowfullscreen></iframe>
+    </div>
+    <div class="modal-foot">🔒 View only · Download disabled · Swayambhu Brand Communications</div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['s','u','p'].includes(e.key.toLowerCase()))e.preventDefault();});
+
+function play(id,title){
+  document.getElementById('mTitle').textContent=title;
+  document.getElementById('mIframe').src='https://drive.google.com/file/d/'+id+'/preview';
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function openFolder(url){window.open(url,'_blank');}
+function closeModal(){
+  document.getElementById('modal').classList.remove('open');
+  document.getElementById('mIframe').src='';
+  document.body.style.overflow='';
+}
+function closeBg(e){if(e.target===document.getElementById('modal'))closeModal();}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+function filter(cat,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.video-card').forEach(card=>{
+    const show=cat==='all'||card.dataset.cat===cat;
+    card.style.display=show?'':'none';
+  });
+  document.querySelectorAll('.video-card.featured').forEach(card=>{
+    if(card.style.display!=='none')card.style.gridColumn=(cat==='all')?'span 2':'span 1';
+  });
+}
+
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('v');obs.unobserve(e.target);}});
+},{threshold:.1});
+document.querySelectorAll('.ani').forEach((el,i)=>{
+  el.style.transitionDelay=(i%6)*60+'ms';
+  obs.observe(el);
+});
+</script>
+</body>
+</html>
